@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trending Today — RedditDS</title>
+  <meta name="description" content="Explore trending posts and viral discussions ranked dynamically on RedditDS.">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="top-navbar">
+    <div class="nav-left">
+      <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open sidebar menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <a href="../index.html" class="brand-link" aria-label="RedditDS Home">
+        <div class="brand-icon">DS</div>
+        <div class="brand-name">Reddit<span>DS</span></div>
+        <span class="brand-badge">Academic Project</span>
+      </a>
+    </div>
+
+    <!-- Center Search Bar -->
+    <div class="nav-center">
+      <div class="search-container">
+        <div class="search-input-wrapper">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input 
+            type="text" 
+            id="global-search-input" 
+            class="search-input" 
+            placeholder="Search trending posts..." 
+            autocomplete="off"
+          >
+          <button class="search-clear-btn" id="search-clear-btn" title="Clear search" aria-label="Clear search" style="display: none;">×</button>
+          <span class="search-shortcut" title="Press / to focus">/</span>
+        </div>
+        <!-- Phase 3.3: Trie Autocomplete Suggestions Dropdown -->
+        <div class="search-autocomplete-dropdown" id="search-autocomplete-dropdown" role="listbox" aria-label="Search suggestions" style="display: none;"></div>
+      </div>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="nav-right">
+      <button class="btn-undo-nav" id="btn-global-undo" title="Nothing to undo" aria-label="Undo last action" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 14 4 9 9 4"></polyline>
+          <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+        </svg>
+        <span>Undo</span>
+        <span class="undo-count-pill" id="undo-count-pill" style="display: none;">0</span>
+      </button>
+
+      <button class="btn-create-post btn-open-create-modal" title="Create a new post">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Create</span>
+      </button>
+
+      <div class="notifications-wrapper" id="notifications-wrapper">
+        <button class="btn-icon-nav" id="btn-notifications" title="Notifications" aria-label="Notifications" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="notification-badge" id="notification-badge"></span>
+        </button>
+        <div class="notifications-dropdown" id="notifications-dropdown-panel" style="display: none;" role="region" aria-label="Notifications Queue"></div>
+      </div>
+
+      <div class="user-nav-profile">
+        <div class="nav-avatar">🧑‍💻</div>
+        <div class="nav-user-info">
+          <span class="nav-username">u/student_dev</span>
+          <span class="nav-karma">4.8k karma</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- App Main Container -->
+  <div class="app-container">
+    <div class="layout-wrapper">
+
+      <!-- LEFT SIDEBAR -->
+      <aside class="left-sidebar" aria-label="Main Navigation">
+        <div>
+          <div class="sidebar-section">
+            <div class="sidebar-title">Feeds & Navigation</div>
+            <ul class="sidebar-nav-list">
+              <li class="sidebar-nav-item" data-nav="home">
+                <a href="../index.html">
+                  <span class="sidebar-nav-icon">🏠</span>
+                  <span>Home</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item" data-nav="popular">
+                <a href="../index.html">
+                  <span class="sidebar-nav-icon">🔥</span>
+                  <span>Popular</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item" data-nav="communities">
+                <a href="communities.html">
+                  <span class="sidebar-nav-icon">🌐</span>
+                  <span>Communities</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item active" data-nav="trending">
+                <a href="trending.html">
+                  <span class="sidebar-nav-icon">📈</span>
+                  <span>Trending</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item" data-nav="saved">
+                <a href="../index.html#saved">
+                  <span class="sidebar-nav-icon">🔖</span>
+                  <span>Saved</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item" data-nav="profile">
+                <a href="#profile" class="nav-profile-trigger">
+                  <span class="sidebar-nav-icon">👤</span>
+                  <span>Profile</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item" data-nav="ds-lab">
+                <a href="ds-lab.html">
+                  <span class="sidebar-nav-icon">🧪</span>
+                  <span>DS Lab</span>
+                  <span class="ds-lab-pill">Core DS</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="sidebar-title">Popular Communities</div>
+            <ul class="sidebar-nav-list" id="sidebar-popular-communities">
+              <li class="sidebar-nav-item" data-community="r/technology">
+                <a href="../index.html?community=r/technology" class="sidebar-community-link" data-community-target="r/technology">
+                  <span class="community-nav-icon">⚡</span>
+                  <span>r/technology</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item" data-community="r/programming">
+                <a href="../index.html?community=r/programming" class="sidebar-community-link" data-community-target="r/programming">
+                  <span class="community-nav-icon">💻</span>
+                  <span>r/programming</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item" data-community="r/college">
+                <a href="../index.html?community=r/college" class="sidebar-community-link" data-community-target="r/college">
+                  <span class="community-nav-icon">🎓</span>
+                  <span>r/college</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item" data-community="r/gaming">
+                <a href="../index.html?community=r/gaming" class="sidebar-community-link" data-community-target="r/gaming">
+                  <span class="community-nav-icon">🎮</span>
+                  <span>r/gaming</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item" data-community="r/artificialintelligence">
+                <a href="../index.html?community=r/artificialintelligence" class="sidebar-community-link" data-community-target="r/artificialintelligence">
+                  <span class="community-nav-icon">🤖</span>
+                  <span>r/artificialintelligence</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item" data-community="r/coding">
+                <a href="../index.html?community=r/coding" class="sidebar-community-link" data-community-target="r/coding">
+                  <span class="community-nav-icon">🧩</span>
+                  <span>r/coding</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="sidebar-user-card">
+          <div class="sidebar-user-avatar">🧑‍💻</div>
+          <div class="sidebar-user-details">
+            <span class="sidebar-user-name">u/student_dev</span>
+            <span class="sidebar-user-role">CS Undergrad • Batch 2026</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT: TRENDING FEED -->
+      <main class="main-content">
+        <div class="page-header-card">
+          <div class="page-header-pretitle">Velocity Ranking</div>
+          <h1 class="page-header-title">Trending Today</h1>
+          <p class="page-header-subtitle">
+            Ranked by engagement velocity. In Phase 2, this feed will be driven by a real-time binary <strong>Max Heap</strong> algorithm.
+          </p>
+        </div>
+
+        <!-- Trending Top 3 Spotlight Cards -->
+        <section class="trending-spotlight" id="trending-spotlight" aria-label="Top Trending Spotlights">
+          <!-- Populated by app.js -->
+        </section>
+
+        <!-- Ranked Posts Feed -->
+        <section class="trending-feed-container" id="trending-posts-feed" aria-label="Ranked Trending Posts Feed">
+          <!-- Populated by app.js -->
+        </section>
+      </main>
+
+      <!-- RIGHT SIDEBAR -->
+      <aside class="right-sidebar">
+        <!-- DS Power Note -->
+        <section class="sidebar-widget">
+          <div class="widget-header">
+            <h4 class="widget-title">DS Algorithm</h4>
+            <span class="widget-badge">Max Heap</span>
+          </div>
+          <p class="project-info-text">
+            Trending algorithms compute priority scores: <code>Score = (Votes + 2×Comments) / (Time+2)^1.8</code>.
+          </p>
+          <div class="project-meta-list">
+            <div class="project-meta-item">
+              <span class="project-meta-label">Data Structure:</span>
+              <span class="project-meta-val">Binary Max Heap</span>
+            </div>
+            <div class="project-meta-item">
+              <span class="project-meta-label">Extract Max:</span>
+              <span class="project-meta-val" style="color: #4fbcff; font-family: monospace;">O(log N)</span>
+            </div>
+            <div class="project-meta-item">
+              <span class="project-meta-label">Status:</span>
+              <span class="project-meta-val">Phase 2 Target</span>
+            </div>
+          </div>
+          <a href="ds-lab.html#ds_max_heap" class="btn-join-outline" style="display: block; text-align: center; margin-top: 10px;">
+            Learn Max Heap Role
+          </a>
+        </section>
+
+        <!-- Project info -->
+        <section class="sidebar-widget">
+          <div class="widget-header">
+            <h4 class="widget-title">RedditDS Project</h4>
+          </div>
+          <p class="project-info-text">
+            All posts on this page are sample demonstration entities created to establish typography, interaction models, and responsive spacing.
+          </p>
+        </section>
+      </aside>
+
+    </div>
+  </div>
+
+  <!-- Create Post Modal -->
+  <div class="modal-overlay" id="create-post-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title"><span style="color: var(--accent-orange);">+</span> Create a Post</h3>
+        <button class="modal-close-btn" id="modal-close-btn" aria-label="Close dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="create-post-form" novalidate>
+        <div class="modal-body">
+          <div class="modal-form-error" id="modal-form-error" role="alert" style="display: none;"></div>
+          <div class="form-group">
+            <label class="form-label" for="post-community-select">Choose Community *</label>
+            <select class="form-select" id="post-community-select" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="post-tag-input">Flair / Tag</label>
+            <select class="form-select" id="post-tag-input">
+              <option value="Discussion" selected>Discussion</option>
+              <option value="Question">Question</option>
+              <option value="Projects">Projects</option>
+              <option value="Tutorial">Tutorial</option>
+              <option value="News">News</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="post-title-input">Post Title *</label>
+            <input type="text" class="form-input" id="post-title-input" placeholder="An interesting, descriptive title..." maxlength="300" required>
+            <div class="char-counter" id="title-char-counter">0/300</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="post-body-input">Body Text (Optional)</label>
+            <textarea class="form-textarea" id="post-body-input" placeholder="Share details, questions, or context..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="post-image-input">Image URL (Optional)</label>
+            <input type="url" class="form-input" id="post-image-input" placeholder="https://example.com/image.png">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn-primary" id="modal-submit-btn">Publish Post</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Post Detail & Discussion Modal -->
+  <div class="modal-overlay" id="post-detail-modal" role="dialog" aria-modal="true" aria-labelledby="post-detail-article">
+    <div class="modal-card post-detail-modal-card">
+      <div class="modal-header">
+        <div class="post-detail-header-left">
+          <button class="btn-back-feed" id="post-detail-close-btn" aria-label="Close discussion">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            <span>Close</span>
+          </button>
+          <span class="detail-community-badge" id="detail-community-badge"></span>
+        </div>
+        <div class="detail-comment-pill" id="detail-comment-pill">
+          💬 <span id="detail-total-comments">0</span> comments
+        </div>
+      </div>
+
+      <div class="post-detail-scroll-body">
+        <!-- Post Content Details -->
+        <article class="post-detail-article" id="post-detail-article"></article>
+
+        <!-- Add Top-Level Comment Section -->
+        <section class="add-comment-section">
+          <div class="add-comment-user-info">
+            <span class="comment-author-avatar">🧑‍💻</span>
+            <span class="comment-as-text">Comment as <strong id="comment-author-username">u/student_dev</strong></span>
+          </div>
+          <form id="new-comment-form" novalidate>
+            <div class="modal-form-error" id="comment-form-error" style="display: none; margin-bottom: 10px;"></div>
+            <textarea class="comment-textarea" id="new-comment-textarea" placeholder="What are your thoughts on this discussion?" rows="3"></textarea>
+            <div class="comment-form-actions">
+              <button type="submit" class="btn-primary" id="btn-submit-comment">Comment</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Nested Comments Discussion Thread -->
+        <section class="comments-thread-section">
+          <div class="comments-thread-header">
+            <h4 class="comments-thread-title">Discussion Thread</h4>
+            <span class="thread-count-badge" id="thread-count-badge">0 comments</span>
+          </div>
+          <div class="comments-tree-container" id="comments-tree-container">
+            <!-- Populated by JavaScript -->
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Profile Modal -->
+  <div class="modal-overlay" id="user-profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="modal-card profile-modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="profile-modal-title">
+          <span>👤</span> User Profile
+        </h3>
+        <button class="modal-close-btn" id="profile-close-btn" aria-label="Close profile dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="profile-modal-body">
+        <!-- Profile Hero Banner -->
+        <div class="profile-hero">
+          <div class="profile-avatar-circle">🧑‍💻</div>
+          <div class="profile-hero-info">
+            <div class="profile-user-name-row">
+              <h2 class="profile-display-name">Alex Rivera</h2>
+              <span class="profile-username-tag">u/student_dev</span>
+            </div>
+            <p class="profile-bio">CS Undergrad • Batch 2026 • Building RedditDS with core Data Structures</p>
+            <div class="profile-meta-badges">
+              <span class="profile-badge">🔥 4,820 Karma</span>
+              <span class="profile-badge">🎓 Computer Science</span>
+              <span class="profile-badge">⭐ Top Contributor</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Metrics Grid -->
+        <div class="profile-stats-grid">
+          <div class="profile-stat-box" id="stat-box-posts">
+            <span class="profile-stat-num" id="profile-stat-posts-count">0</span>
+            <span class="profile-stat-label">Posts Created</span>
+          </div>
+          <div class="profile-stat-box" id="stat-box-comments">
+            <span class="profile-stat-num" id="profile-stat-comments-count">0</span>
+            <span class="profile-stat-label">Comments</span>
+          </div>
+          <div class="profile-stat-box" id="stat-box-communities">
+            <span class="profile-stat-num" id="profile-stat-communities-count">0</span>
+            <span class="profile-stat-label">Communities</span>
+          </div>
+          <div class="profile-stat-box" id="stat-box-saved">
+            <span class="profile-stat-num" id="profile-stat-saved-count">0</span>
+            <span class="profile-stat-label">Saved Bookmarks</span>
+          </div>
+        </div>
+
+        <!-- Profile Tabs -->
+        <div class="profile-tabs-row">
+          <button type="button" class="profile-tab-btn active" data-profile-tab="posts">
+            📝 My Posts (<span id="profile-tab-posts-count">0</span>)
+          </button>
+          <button type="button" class="profile-tab-btn" data-profile-tab="communities">
+            🌐 Joined Communities (<span id="profile-tab-comm-count">0</span>)
+          </button>
+          <button type="button" class="profile-tab-btn" data-profile-tab="saved">
+            🔖 Saved Posts (<span id="profile-tab-saved-count">0</span>)
+          </button>
+        </div>
+
+        <!-- Tab Content Viewport -->
+        <div class="profile-tab-content" id="profile-tab-content">
+          <!-- Populated by JavaScript -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="../js/structures/HashTable.js"></script>
+  <script src="../js/structures/MaxHeap.js"></script>
+  <script src="../js/structures/Trie.js"></script>
+  <script src="../js/structures/CommentTree.js"></script>
+  <script src="../js/structures/Queue.js"></script>
+  <script src="../js/structures/Stack.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>
