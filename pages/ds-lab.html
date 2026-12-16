@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Structures Lab — RedditDS</title>
+  <meta name="description" content="Academic blueprint and architecture mapping Data Structures to RedditDS features.">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="top-navbar">
+    <div class="nav-left">
+      <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open sidebar menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <a href="../index.html" class="brand-link" aria-label="RedditDS Home">
+        <div class="brand-icon">DS</div>
+        <div class="brand-name">Reddit<span>DS</span></div>
+        <span class="brand-badge">Academic Project</span>
+      </a>
+    </div>
+
+    <!-- Center Search Bar -->
+    <div class="nav-center">
+      <div class="search-container">
+        <div class="search-input-wrapper">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input 
+            type="text" 
+            id="global-search-input" 
+            class="search-input" 
+            placeholder="Search data structures or algorithms..." 
+            autocomplete="off"
+          >
+          <button class="search-clear-btn" id="search-clear-btn" title="Clear search" aria-label="Clear search" style="display: none;">×</button>
+          <span class="search-shortcut" title="Press / to focus">/</span>
+        </div>
+        <!-- Phase 3.3: Trie Autocomplete Suggestions Dropdown -->
+        <div class="search-autocomplete-dropdown" id="search-autocomplete-dropdown" role="listbox" aria-label="Search suggestions" style="display: none;"></div>
+      </div>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="nav-right">
+      <button class="btn-undo-nav" id="btn-global-undo" title="Nothing to undo" aria-label="Undo last action" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 14 4 9 9 4"></polyline>
+          <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+        </svg>
+        <span>Undo</span>
+        <span class="undo-count-pill" id="undo-count-pill" style="display: none;">0</span>
+      </button>
+
+      <button class="btn-create-post btn-open-create-modal" title="Create a new post">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Create</span>
+      </button>
+
+      <div class="notifications-wrapper" id="notifications-wrapper">
+        <button class="btn-icon-nav" id="btn-notifications" title="Notifications" aria-label="Notifications" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="notification-badge" id="notification-badge"></span>
+        </button>
+        <div class="notifications-dropdown" id="notifications-dropdown-panel" style="display: none;" role="region" aria-label="Notifications Queue"></div>
+      </div>
+
+      <div class="user-nav-profile">
+        <div class="nav-avatar">🧑‍💻</div>
+        <div class="nav-user-info">
+          <span class="nav-username">u/student_dev</span>
+          <span class="nav-karma">4.8k karma</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- App Main Container -->
+  <div class="app-container">
+    <div class="layout-wrapper" style="max-width: 1300px;">
+
+      <!-- LEFT SIDEBAR -->
+      <aside class="left-sidebar" aria-label="Main Navigation">
+        <div>
+          <div class="sidebar-section">
+            <div class="sidebar-title">Feeds & Navigation</div>
+            <ul class="sidebar-nav-list">
+              <li class="sidebar-nav-item" data-nav="home">
+                <a href="../index.html">
+                  <span class="sidebar-nav-icon">🏠</span>
+                  <span>Home</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item" data-nav="popular">
+                <a href="../index.html">
+                  <span class="sidebar-nav-icon">🔥</span>
+                  <span>Popular</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item" data-nav="communities">
+                <a href="communities.html">
+                  <span class="sidebar-nav-icon">🌐</span>
+                  <span>Communities</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item" data-nav="trending">
+                <a href="trending.html">
+                  <span class="sidebar-nav-icon">📈</span>
+                  <span>Trending</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item" data-nav="saved">
+                <a href="../index.html#saved">
+                  <span class="sidebar-nav-icon">🔖</span>
+                  <span>Saved</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item" data-nav="profile">
+                <a href="#profile" class="nav-profile-trigger">
+                  <span class="sidebar-nav-icon">👤</span>
+                  <span>Profile</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item active" data-nav="ds-lab">
+                <a href="ds-lab.html">
+                  <span class="sidebar-nav-icon">🧪</span>
+                  <span>DS Lab</span>
+                  <span class="ds-lab-pill">Core DS</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="sidebar-title">Popular Communities</div>
+            <ul class="sidebar-nav-list" id="sidebar-popular-communities">
+              <li class="sidebar-nav-item" data-community="r/technology">
+                <a href="../index.html?community=r/technology" class="sidebar-community-link" data-community-target="r/technology">
+                  <span class="community-nav-icon">⚡</span>
+                  <span>r/technology</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item" data-community="r/programming">
+                <a href="../index.html?community=r/programming" class="sidebar-community-link" data-community-target="r/programming">
+                  <span class="community-nav-icon">💻</span>
+                  <span>r/programming</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item" data-community="r/college">
+                <a href="../index.html?community=r/college" class="sidebar-community-link" data-community-target="r/college">
+                  <span class="community-nav-icon">🎓</span>
+                  <span>r/college</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item" data-community="r/gaming">
+                <a href="../index.html?community=r/gaming" class="sidebar-community-link" data-community-target="r/gaming">
+                  <span class="community-nav-icon">🎮</span>
+                  <span>r/gaming</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item" data-community="r/artificialintelligence">
+                <a href="../index.html?community=r/artificialintelligence" class="sidebar-community-link" data-community-target="r/artificialintelligence">
+                  <span class="community-nav-icon">🤖</span>
+                  <span>r/artificialintelligence</span>
+                </a>
+              </li>
+              <li class="sidebar-nav-item" data-community="r/coding">
+                <a href="../index.html?community=r/coding" class="sidebar-community-link" data-community-target="r/coding">
+                  <span class="community-nav-icon">🧩</span>
+                  <span>r/coding</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="sidebar-user-card">
+          <div class="sidebar-user-avatar">🧑‍💻</div>
+          <div class="sidebar-user-details">
+            <span class="sidebar-user-name">u/student_dev</span>
+            <span class="sidebar-user-role">CS Undergrad • Batch 2026</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT: DS LAB ARCHITECTURE -->
+      <main class="main-content" style="max-width: 1000px;">
+        
+        <!-- Banner -->
+        <div class="ds-lab-banner">
+          <div class="page-header-pretitle">Academic Capstone Architecture • Interactive Laboratory</div>
+          <h1 class="ds-lab-banner-title">
+            <span>🧪</span> Data Structures Laboratory
+          </h1>
+          <p class="ds-lab-banner-desc">
+            RedditDS is architected around six foundational computer science data structures. Select any card below to inspect live operations, internal memory layouts, and real-time RedditDS integrations.
+          </p>
+          <div class="ds-phase-notice">
+            ⚡ Phase 4 Interactive Lab: All 6 Core Data Structures Live — Hash Table, Max Heap, Trie, N-ary Tree, Queue &amp; Stack.
+          </div>
+        </div>
+
+        <!-- 6 Data Structure Dashboard Cards Grid (Click Open Demonstration to jump to visualizer) -->
+        <section class="ds-dashboard-section" aria-label="Data Structures Overview">
+          <div class="ds-section-heading-row">
+            <div>
+              <h2 class="ds-section-heading">Implemented Data Structures Dashboard</h2>
+              <p class="ds-section-subheading">Every card connects directly to its manual implementation class and live RedditDS feature.</p>
+            </div>
+          </div>
+          <div class="ds-cards-grid" id="ds-cards-container">
+            <!-- Rendered by UI.js & app.js -->
+          </div>
+        </section>
+
+        <!-- Interactive Lab Switcher Bar -->
+        <div class="ds-lab-switcher-bar" id="ds-lab-switcher" role="tablist" aria-label="Select Data Structure Visualizer">
+          <button type="button" class="ds-switcher-btn active" data-lab-target="hash-table-interactive-lab" role="tab" aria-selected="true">
+            <span>🔑</span> Hash Table
+          </button>
+          <button type="button" class="ds-switcher-btn" data-lab-target="max-heap-interactive-lab" role="tab" aria-selected="false">
+            <span>🏔️</span> Max Heap
+          </button>
+          <button type="button" class="ds-switcher-btn" data-lab-target="trie-interactive-lab" role="tab" aria-selected="false">
+            <span>🌲</span> Trie
+          </button>
+          <button type="button" class="ds-switcher-btn" data-lab-target="comment-tree-interactive-lab" role="tab" aria-selected="false">
+            <span>🌿</span> Tree
+          </button>
+          <button type="button" class="ds-switcher-btn" data-lab-target="queue-interactive-lab" role="tab" aria-selected="false">
+            <span>🚶‍♂️</span> Queue
+          </button>
+          <button type="button" class="ds-switcher-btn" data-lab-target="stack-interactive-lab" role="tab" aria-selected="false">
+            <span>📚</span> Stack
+          </button>
+          <button type="button" class="ds-switcher-btn ds-switcher-all" data-lab-target="ALL" id="ds-switcher-all-btn">
+            <span>🧩</span> Show All
+          </button>
+        </div>
+
+        <!-- Phase 3.1: Interactive Hash Table Demonstration & Bucket Inspector -->
+        <section class="ds-lab-interactive-card active-lab-panel" id="hash-table-interactive-lab">
+          <div class="interactive-card-header">
+            <div class="interactive-header-left">
+              <span class="interactive-card-badge">LIVE IMPLEMENTATION • PHASE 3.1</span>
+              <h2 class="interactive-card-title">⚡ Hash Table Lab & Bucket Visualizer</h2>
+              <p class="interactive-card-subtitle">
+                Interactive demonstration of our manual <code>HashTable</code> class with polynomial rolling hash function (<code>prime = 31</code>), 
+                modular bucket indexing (<code>hash % capacity</code>), and separate chaining linked buckets for collision resolution.
+              </p>
+            </div>
+            <div class="interactive-header-stats" id="ht-metrics-summary">
+              <!-- Rendered via JS: Total Keys, Buckets, Load Factor, Collisions -->
+            </div>
+          </div>
+
+          <!-- Controls Section -->
+          <div class="ht-controls-panel">
+            <div class="ht-inputs-row">
+              <div class="ht-field-group">
+                <label for="ht-input-key" class="ht-label">Key (String)</label>
+                <input type="text" id="ht-input-key" class="ht-input" placeholder="e.g. post_001, cs201, alice" autocomplete="off">
+              </div>
+              <div class="ht-field-group ht-field-grow">
+                <label for="ht-input-value" class="ht-label">Value (String / JSON)</label>
+                <input type="text" id="ht-input-value" class="ht-input" placeholder="e.g. Data Structures Demo Post" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="ht-buttons-row">
+              <button type="button" class="btn-ht btn-ht-primary" id="ht-btn-set">
+                <span>➕</span> Set (Insert / Update)
+              </button>
+              <button type="button" class="btn-ht btn-ht-secondary" id="ht-btn-get">
+                <span>🔍</span> Get (Lookup)
+              </button>
+              <button type="button" class="btn-ht btn-ht-secondary" id="ht-btn-has">
+                <span>❓</span> Has (Contains Key)
+              </button>
+              <button type="button" class="btn-ht btn-ht-danger" id="ht-btn-delete">
+                <span>🗑️</span> Delete Key
+              </button>
+              <button type="button" class="btn-ht btn-ht-accent" id="ht-btn-demo-collision">
+                <span>⚡</span> Demo Collision ("cs201" & "capstone")
+              </button>
+              <button type="button" class="btn-ht btn-ht-info" id="ht-btn-load-posts">
+                <span>📦</span> Inspect RedditDS Live Posts
+              </button>
+              <button type="button" class="btn-ht btn-ht-ghost" id="ht-btn-reset">
+                <span>🔄</span> Reset Demo
+              </button>
+              <button type="button" class="btn-ht btn-ht-ghost" id="ht-btn-clear">
+                <span>🧹</span> Clear Table
+              </button>
+            </div>
+          </div>
+
+          <!-- Operation Output / Diagnostic Log -->
+          <div class="ht-diagnostic-terminal" id="ht-diagnostic-terminal">
+            <div class="terminal-bar">
+              <span class="terminal-dot dot-red"></span>
+              <span class="terminal-dot dot-yellow"></span>
+              <span class="terminal-dot dot-green"></span>
+              <span class="terminal-title">Hash Table Operation Log & Key Diagnostics</span>
+              <button type="button" class="terminal-clear-btn" id="ht-terminal-clear">Clear Log</button>
+            </div>
+            <div class="terminal-body" id="ht-terminal-body">
+              <div class="terminal-line text-info">ℹ️ Hash Table initialized with 16 buckets. Ready for operations.</div>
+              <div class="terminal-line text-muted">Try clicking "Demo Collision" to see how "cs201" and "capstone" both hash to bucket index 3 and chain together!</div>
+            </div>
+          </div>
+
+          <!-- Internal Bucket Structure Grid Visualizer -->
+          <div class="ht-visualization-section">
+            <div class="ht-viz-header">
+              <h3 class="ht-viz-title">Internal Bucket Chains Visualizer (Array of Buckets & Separate Chaining)</h3>
+              <span class="ht-viz-hint">Highlighted border indicates collision (chain length &gt; 1)</span>
+            </div>
+            <div class="ht-buckets-grid" id="ht-buckets-grid">
+              <!-- Rendered dynamically by JavaScript -->
+            </div>
+          </div>
+
+          <!-- Common 6-Point Explanation Panel -->
+          <div class="trie-explanation-panel ds-common-explanation-grid" style="margin-top: 20px;">
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">1. What it is</h3>
+              <p class="trie-exp-text">
+                A Hash Table stores key-value pairs inside an array of buckets using a hash function to compute storage indexes.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">2. Why we use it</h3>
+              <p class="trie-exp-text">
+                Scanning arrays takes O(n) time as posts grow. A Hash Table locates any post or user in O(1) average time.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">3. How it works</h3>
+              <p class="trie-exp-text">
+                A polynomial rolling hash maps each key to a bucket index. Collisions (like <code>"cs201"</code> &amp; <code>"capstone"</code>) are stored in separate chains.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">4. Application in RedditDS</h3>
+              <p class="trie-exp-text">
+                Powers <code>getPostById()</code>, <code>getUserById()</code>, voting, bookmarking, and opening discussion threads instantly.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">5. Important operations</h3>
+              <ul class="trie-exp-list">
+                <li><code>set(key, val)</code> — Insert or update</li>
+                <li><code>get(key)</code> / <code>has(key)</code> — Lookup</li>
+                <li><code>delete(key)</code> — Remove entry</li>
+              </ul>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">6. Time complexity</h3>
+              <ul class="trie-exp-list">
+                <li>Insert / Update: <code>O(1)</code> avg</li>
+                <li>Search / Get: <code>O(1)</code> avg</li>
+                <li>Delete: <code>O(1)</code> avg (<code>O(n)</code> worst)</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Phase 3.2: Interactive Binary Max Heap Demonstration & Visualizer -->
+        <section class="ds-lab-interactive-card" id="max-heap-interactive-lab">
+          <div class="interactive-card-header">
+            <div class="interactive-header-left">
+              <span class="interactive-card-badge" style="background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.35); color: #fbbf24;">
+                LIVE IMPLEMENTATION • PHASE 3.2
+              </span>
+              <h2 class="interactive-card-title">🏔️ Binary Max Heap Lab & Trending Visualizer</h2>
+              <p class="interactive-card-subtitle">
+                Interactive demonstration of our manual <code>MaxHeap</code> class representing a Complete Binary Tree via an Array.
+                Features logarithmic <code>bubble-up</code> and <code>bubble-down</code> operations and <code>O(N)</code> bottom-up <code>buildHeap</code>,
+                directly powering the RedditDS Trending ranking.
+              </p>
+            </div>
+            <div class="interactive-header-stats" id="heap-metrics-summary">
+              <!-- Rendered via JS: Total Nodes, Max Priority, Tree Height, Heap Status -->
+            </div>
+          </div>
+
+          <!-- Controls Section -->
+          <div class="ht-controls-panel">
+            <div class="ht-inputs-row">
+              <div class="ht-field-group ht-field-grow">
+                <label for="heap-input-title" class="ht-label">Post Title or ID</label>
+                <input type="text" id="heap-input-title" class="ht-input" placeholder="e.g. Graph Algorithms or post_demo" autocomplete="off">
+              </div>
+              <div class="ht-field-group" style="min-width: 160px;">
+                <label for="heap-input-score" class="ht-label">Priority / Trending Score</label>
+                <input type="number" id="heap-input-score" class="ht-input" placeholder="e.g. 75" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="ht-buttons-row">
+              <button type="button" class="btn-ht btn-ht-primary" id="heap-btn-insert">
+                <span>➕</span> Insert Node (Bubble-Up)
+              </button>
+              <button type="button" class="btn-ht btn-ht-accent" id="heap-btn-extract">
+                <span>👑</span> Extract Max (Bubble-Down)
+              </button>
+              <button type="button" class="btn-ht btn-ht-secondary" id="heap-btn-peek">
+                <span>👁️</span> Peek Max (O(1))
+              </button>
+              <button type="button" class="btn-ht btn-ht-info" id="heap-btn-build">
+                <span>📦</span> Build Heap (Sample Posts)
+              </button>
+              <button type="button" class="btn-ht btn-ht-secondary" id="heap-btn-load-live">
+                <span>🔥</span> Load Live RedditDS Trending
+              </button>
+              <button type="button" class="btn-ht btn-ht-ghost" id="heap-btn-reset">
+                <span>🔄</span> Reset Demo
+              </button>
+              <button type="button" class="btn-ht btn-ht-danger" id="heap-btn-clear">
+                <span>🗑️</span> Clear Heap
+              </button>
+            </div>
+          </div>
+
+          <!-- Operation Output / Diagnostic Log -->
+          <div class="ht-diagnostic-terminal" id="heap-diagnostic-terminal">
+            <div class="terminal-bar">
+              <span class="terminal-dot dot-red"></span>
+              <span class="terminal-dot dot-yellow"></span>
+              <span class="terminal-dot dot-green"></span>
+              <span class="terminal-title">Max Heap Operation Log & Algorithmic Step Tracing</span>
+              <button type="button" class="terminal-clear-btn" id="heap-terminal-clear">Clear Log</button>
+            </div>
+            <div class="terminal-body" id="heap-terminal-body">
+              <div class="terminal-line text-info">ℹ️ Binary Max Heap initialized. Ready for operations.</div>
+              <div class="terminal-line text-muted">Click "Extract Max" to retrieve the root element in O(log N) or "Insert Node" to see bubble-up in action.</div>
+            </div>
+          </div>
+
+          <!-- Dual Visualizer: Tree & Array Representation -->
+          <div class="heap-views-wrapper">
+            <!-- 1. Binary Tree Level Visualizer -->
+            <div class="heap-view-card">
+              <div class="ht-viz-header">
+                <h3 class="ht-viz-title">1. Binary Tree Representation (Level by Level)</h3>
+                <span class="ht-viz-hint">Root = Max Priority (Heap Property: Parent &ge; Children)</span>
+              </div>
+              <div class="heap-tree-container" id="heap-tree-view">
+                <!-- Rendered dynamically by JavaScript -->
+              </div>
+            </div>
+
+            <!-- 2. Array Representation Visualizer -->
+            <div class="heap-view-card">
+              <div class="ht-viz-header">
+                <h3 class="ht-viz-title">2. Underlying Array Representation (Zero-Indexed Storage)</h3>
+                <span class="ht-viz-hint">Parent(i) = &lfloor;(i - 1) / 2&rfloor; &bull; Left(i) = 2i + 1 &bull; Right(i) = 2i + 2</span>
+              </div>
+              <div class="heap-array-grid" id="heap-array-view">
+                <!-- Rendered dynamically by JavaScript -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Common 6-Point Explanation Panel -->
+          <div class="trie-explanation-panel ds-common-explanation-grid">
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">1. What it is</h3>
+              <p class="trie-exp-text">
+                A Max Heap is a complete binary tree stored in an array where every parent node has priority greater than or equal to its children.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">2. Why we use it</h3>
+              <p class="trie-exp-text">
+                Finds and extracts the highest-trending posts in O(log n) without resorting the entire list from scratch each time.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">3. How it works</h3>
+              <p class="trie-exp-text">
+                Uses <code>parent=&lfloor;(i-1)/2&rfloor;</code>, <code>left=2i+1</code>, <code>right=2i+2</code>. Insertions bubble up; root extractions bubble down.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">4. Application in RedditDS</h3>
+              <p class="trie-exp-text">
+                Powers the Trending feed and Spotlight using <code>Vote Score + 2*Comments + Freshness Bonus</code>.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">5. Important operations</h3>
+              <ul class="trie-exp-list">
+                <li><code>insert()</code> — Add &amp; bubble up</li>
+                <li><code>extractMax()</code> — Pop root &amp; bubble down</li>
+                <li><code>peek()</code> / <code>buildHeap()</code></li>
+              </ul>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">6. Time complexity</h3>
+              <ul class="trie-exp-list">
+                <li>Peek Max: <code>O(1)</code></li>
+                <li>Insert / ExtractMax: <code>O(log N)</code></li>
+                <li>Build Heap: <code>O(N)</code></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Phase 3.3: Interactive Trie (Prefix Tree) & Search Autocomplete Visualizer -->
+        <section class="ds-lab-interactive-card" id="trie-interactive-lab">
+          <div class="interactive-card-header">
+            <div class="interactive-header-left">
+              <span class="interactive-card-badge" style="background: rgba(70, 209, 96, 0.15); border-color: rgba(70, 209, 96, 0.35); color: #46d160;">
+                LIVE IMPLEMENTATION • PHASE 3.3
+              </span>
+              <h2 class="interactive-card-title">🌲 Trie (Prefix Tree) &amp; Autocomplete Visualizer</h2>
+              <p class="interactive-card-subtitle">
+                Interactive demonstration of our manual <code>Trie</code> class using character-by-character nodes and plain JavaScript objects.
+                Shared prefixes share the exact same tree path, powering instant <code>O(L)</code> search autocomplete in the RedditDS top search bar.
+              </p>
+            </div>
+            <div class="interactive-header-stats" id="trie-metrics-summary">
+              <!-- Rendered via JS: Words Stored, Character Nodes, Active Prefix Matches, Complexity -->
+            </div>
+          </div>
+
+          <!-- Controls Section -->
+          <div class="ht-controls-panel">
+            <div class="ht-inputs-row">
+              <div class="ht-field-group ht-field-grow">
+                <label for="trie-input-word" class="ht-label">Word or Prefix (Case-Insensitive)</label>
+                <input type="text" id="trie-input-word" class="ht-input" placeholder="e.g. coding, code, co, college..." autocomplete="off">
+              </div>
+            </div>
+
+            <div class="ht-buttons-row">
+              <button type="button" class="btn-ht btn-ht-primary" id="trie-btn-insert">
+                <span>➕</span> Insert Word
+              </button>
+              <button type="button" class="btn-ht btn-ht-secondary" id="trie-btn-search">
+                <span>🔍</span> Search Word
+              </button>
+              <button type="button" class="btn-ht btn-ht-info" id="trie-btn-prefix">
+                <span>🌿</span> Search Prefix
+              </button>
+              <button type="button" class="btn-ht btn-ht-accent" id="trie-btn-suggestions">
+                <span>✨</span> Get Suggestions
+              </button>
+              <button type="button" class="btn-ht btn-ht-danger" id="trie-btn-delete">
+                <span>🗑️</span> Delete Word
+              </button>
+              <button type="button" class="btn-ht btn-ht-ghost" id="trie-btn-reset">
+                <span>🔄</span> Reset Demo
+              </button>
+              <button type="button" class="btn-ht btn-ht-ghost" id="trie-btn-clear">
+                <span>🧹</span> Clear Trie
+              </button>
+            </div>
+          </div>
+
+          <!-- Operation Output / Diagnostic Log -->
+          <div class="ht-diagnostic-terminal" id="trie-diagnostic-terminal">
+            <div class="terminal-bar">
+              <span class="terminal-dot dot-red"></span>
+              <span class="terminal-dot dot-yellow"></span>
+              <span class="terminal-dot dot-green"></span>
+              <span class="terminal-title">Trie Operation Log &amp; Prefix Path Tracing</span>
+              <button type="button" class="terminal-clear-btn" id="trie-terminal-clear">Clear Log</button>
+            </div>
+            <div class="terminal-body" id="trie-terminal-body">
+              <div class="terminal-line text-info">ℹ️ Trie initialized with 6 sample words (coding, code, college, computer, community, communication).</div>
+              <div class="terminal-line text-muted">Try searching "co", "cod", or inserting a new word to see character nodes and end-of-word markers update live!</div>
+            </div>
+          </div>
+
+          <!-- Suggestions Preview & Inserted Words Chips -->
+          <div class="trie-meta-panels">
+            <div class="heap-view-card">
+              <div class="ht-viz-header">
+                <h3 class="ht-viz-title">Inserted Words (<span id="trie-words-count">0</span>)</h3>
+                <span class="ht-viz-hint">Click any word chip to highlight its path in the Trie</span>
+              </div>
+              <div class="trie-word-chips" id="trie-word-chips">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+
+            <div class="heap-view-card">
+              <div class="ht-viz-header">
+                <h3 class="ht-viz-title">Autocomplete Suggestions Output</h3>
+                <span class="ht-viz-hint" id="trie-suggestions-prefix-label">Type or click "Get Suggestions"</span>
+              </div>
+              <div class="trie-suggestions-output" id="trie-suggestions-output">
+                <span class="trie-empty-hint">Enter a prefix (e.g. "co") and click Get Suggestions.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual Trie Tree Diagram -->
+          <div class="heap-view-card" style="margin-bottom: 20px;">
+            <div class="ht-viz-header">
+              <h3 class="ht-viz-title">Trie Character Tree Visualization (Root &rarr; Character Nodes &rarr; End-of-Word)</h3>
+              <div class="trie-legend">
+                <span class="legend-item"><span class="legend-dot dot-root"></span> Root</span>
+                <span class="legend-item"><span class="legend-dot dot-normal"></span> Char Node</span>
+                <span class="legend-item"><span class="legend-dot dot-end"></span> End of Word (★)</span>
+                <span class="legend-item"><span class="legend-dot dot-path"></span> Active Search Path</span>
+              </div>
+            </div>
+            <div class="trie-tree-scroll" id="trie-tree-canvas">
+              <!-- Rendered dynamically as SVG tree by JavaScript -->
+            </div>
+          </div>
+
+          <!-- Common 6-Point Explanation Panel -->
+          <div class="trie-explanation-panel ds-common-explanation-grid">
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">1. What it is</h3>
+              <p class="trie-exp-text">
+                Trie is a tree-based Data Structure used to store words character by character for fast prefix lookups.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">2. Why we use it</h3>
+              <p class="trie-exp-text">
+                Prefix lookup speed depends only on prefix length L, not on how many thousands of words exist in RedditDS.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">3. How it works</h3>
+              <p class="trie-exp-text">
+                Words with common prefixes share the same path from Root. Complete word endings are marked with an end-of-word flag (★).
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">4. Application in RedditDS</h3>
+              <p class="trie-exp-text">
+                Powers live search bar autocomplete from post titles, community names, and tags whenever you type.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">5. Important operations</h3>
+              <ul class="trie-exp-list">
+                <li><code>insert(word)</code> / <code>search(word)</code></li>
+                <li><code>startsWith(prefix)</code></li>
+                <li><code>getSuggestions(prefix)</code> / <code>delete()</code></li>
+              </ul>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">6. Time complexity</h3>
+              <ul class="trie-exp-list">
+                <li>Insertion: <code>O(L)</code></li>
+                <li>Exact Search: <code>O(L)</code></li>
+                <li>Prefix Search: <code>O(L)</code> (L = word/prefix length)</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Phase 3.4: Interactive Tree (N-ary Nested Comments) Visualizer -->
+        <section class="ds-lab-interactive-card" id="comment-tree-interactive-lab">
+          <div class="interactive-card-header">
+            <div class="interactive-header-left">
+              <span class="interactive-card-badge" style="background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.35); color: #38bdf8;">
+                LIVE IMPLEMENTATION • PHASE 3.4
+              </span>
+              <h2 class="interactive-card-title">🌿 Tree (Nested Comments &amp; Replies) Visualizer</h2>
+              <p class="interactive-card-subtitle">
+                Interactive demonstration of our manual <code>CommentTree</code> (N-ary Tree) powering RedditDS nested discussions.
+                The Post is the Root node; top-level comments and nested replies form parent-child relationships connected by edges.
+              </p>
+            </div>
+            <div class="interactive-header-stats" id="ctree-metrics-summary">
+              <!-- Rendered via JS: Total Comments, Root Comments, Max Depth, Leaf Nodes -->
+            </div>
+          </div>
+
+          <!-- Controls Section -->
+          <div class="ht-controls-panel">
+            <div class="ht-inputs-row">
+              <div class="ht-field-group" style="min-width: 170px;">
+                <label for="ctree-input-id" class="ht-label">Target / Parent / Find ID</label>
+                <input type="text" id="ctree-input-id" class="ht-input" placeholder="e.g. c1, r1, r2..." autocomplete="off">
+              </div>
+              <div class="ht-field-group ht-field-grow">
+                <label for="ctree-input-text" class="ht-label">Comment / Reply Text</label>
+                <input type="text" id="ctree-input-text" class="ht-input" placeholder="e.g. C++ is great for systems programming" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="ht-buttons-row">
+              <button type="button" class="btn-ht btn-ht-primary" id="ctree-btn-add-root">
+                <span>💬</span> Add Root Comment
+              </button>
+              <button type="button" class="btn-ht btn-ht-info" id="ctree-btn-add-reply">
+                <span>↪️</span> Add Reply
+              </button>
+              <button type="button" class="btn-ht btn-ht-secondary" id="ctree-btn-find">
+                <span>🔍</span> Find Comment
+              </button>
+              <button type="button" class="btn-ht btn-ht-danger" id="ctree-btn-delete">
+                <span>🗑️</span> Delete Comment
+              </button>
+              <button type="button" class="btn-ht btn-ht-ghost" id="ctree-btn-reset">
+                <span>🔄</span> Reset Demo
+              </button>
+              <button type="button" class="btn-ht btn-ht-ghost" id="ctree-btn-clear">
+                <span>🧹</span> Clear Tree
+              </button>
+            </div>
+          </div>
+
+          <!-- Operation Output / Diagnostic Log -->
+          <div class="ht-diagnostic-terminal" id="ctree-diagnostic-terminal">
+            <div class="terminal-bar">
+              <span class="terminal-dot dot-red"></span>
+              <span class="terminal-dot dot-yellow"></span>
+              <span class="terminal-dot dot-green"></span>
+              <span class="terminal-title">Comment Tree Operation Log &amp; Subtree Diagnostics</span>
+              <button type="button" class="terminal-clear-btn" id="ctree-terminal-clear">Clear Log</button>
+            </div>
+            <div class="terminal-body" id="ctree-terminal-body">
+              <div class="terminal-line text-info">ℹ️ Tree initialized with sample post: "Post: Favourite Programming Language?" (6 nested comments).</div>
+              <div class="terminal-line text-muted">Click any node in the Tree below to select its ID, or enter an ID like "c1" or "r1" to reply, find, or delete its subtree.</div>
+            </div>
+          </div>
+
+          <!-- Visual Comment Tree Diagram -->
+          <div class="heap-view-card" style="margin-bottom: 20px;">
+            <div class="ht-viz-header">
+              <h3 class="ht-viz-title">Hierarchical Comment Tree (Root &rarr; Parent Comments &rarr; Child Replies)</h3>
+              <div class="trie-legend">
+                <span class="legend-item"><span class="legend-dot dot-root"></span> Post Root</span>
+                <span class="legend-item"><span class="legend-dot dot-ctree-parent"></span> Parent Comment (has replies)</span>
+                <span class="legend-item"><span class="legend-dot dot-end"></span> Child / Leaf Reply</span>
+                <span class="legend-item"><span class="legend-dot dot-path"></span> Selected / Found Node</span>
+              </div>
+            </div>
+            <div class="trie-tree-scroll" id="ctree-tree-canvas">
+              <!-- Rendered dynamically as SVG tree by JavaScript -->
+            </div>
+          </div>
+
+          <!-- Common 6-Point Explanation Panel -->
+          <div class="trie-explanation-panel ds-common-explanation-grid">
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">1. What it is</h3>
+              <p class="trie-exp-text">
+                A Tree is a non-linear hierarchical structure of nodes connected by edges (Root, Parent, Child, and Leaf nodes).
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">2. Why we use it</h3>
+              <p class="trie-exp-text">
+                Flat arrays cannot naturally represent arbitrary levels of replies-to-replies or delete an entire discussion branch cleanly.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">3. How it works</h3>
+              <p class="trie-exp-text">
+                The post is the Root node. Each comment holds a <code>children</code> array of child replies, traversed recursively using DFS.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">4. Application in RedditDS</h3>
+              <p class="trie-exp-text">
+                Organizes every post's nested comments, multi-level replies, comment counts, and subtree deletion cleanly.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">5. Important operations</h3>
+              <ul class="trie-exp-list">
+                <li><code>addComment(parentId, c)</code></li>
+                <li><code>findComment(id)</code> / <code>getReplies(id)</code></li>
+                <li><code>deleteComment(id)</code> — deletes subtree</li>
+              </ul>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">6. Time complexity</h3>
+              <ul class="trie-exp-list">
+                <li>Find / Traverse: <code>O(n)</code></li>
+                <li>Add Reply: <code>O(n)</code> DFS (<code>O(1)</code> at root)</li>
+                <li>Delete Subtree: <code>O(k)</code> (k = subtree nodes)</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Phase 3.5: Interactive FIFO Queue (Notifications) Visualizer -->
+        <section class="ds-lab-interactive-card" id="queue-interactive-lab">
+          <div class="interactive-card-header">
+            <div class="interactive-header-left">
+              <span class="interactive-card-badge" style="background: rgba(167, 139, 250, 0.15); border-color: rgba(167, 139, 250, 0.35); color: #a78bfa;">
+                LIVE IMPLEMENTATION • PHASE 3.5
+              </span>
+              <h2 class="interactive-card-title">🚶‍♂️ Queue (FIFO Notifications Pipeline) Visualizer</h2>
+              <p class="interactive-card-subtitle">
+                Interactive demonstration of our manual <code>Queue</code> class using explicit <code>front</code> and <code>rear</code> pointers
+                without <code>Array.shift()</code>. New notifications enter at the rear and the oldest notification is processed from the front in <code>O(1)</code> time.
+              </p>
+            </div>
+            <div class="interactive-header-stats" id="queue-metrics-summary">
+              <!-- Rendered via JS: Size, Front Index, Rear Index, Empty Status -->
+            </div>
+          </div>
+
+          <!-- Controls Section -->
+          <div class="ht-controls-panel">
+            <div class="ht-inputs-row">
+              <div class="ht-field-group ht-field-grow">
+                <label for="queue-input-msg" class="ht-label">Notification Message</label>
+                <input type="text" id="queue-input-msg" class="ht-input" placeholder="e.g. A user shared your post." autocomplete="off">
+              </div>
+            </div>
+
+            <div class="ht-buttons-row">
+              <button type="button" class="btn-ht btn-ht-primary" id="queue-btn-enqueue">
+                <span>➕</span> Enqueue Notification
+              </button>
+              <button type="button" class="btn-ht btn-ht-accent" id="queue-btn-dequeue">
+                <span>📤</span> Dequeue Notification
+              </button>
+              <button type="button" class="btn-ht btn-ht-secondary" id="queue-btn-peek">
+                <span>👁️</span> Peek Front
+              </button>
+              <button type="button" class="btn-ht btn-ht-info" id="queue-btn-isempty">
+                <span>❓</span> Check Empty
+              </button>
+              <button type="button" class="btn-ht btn-ht-ghost" id="queue-btn-reset">
+                <span>🔄</span> Reset Demo
+              </button>
+              <button type="button" class="btn-ht btn-ht-danger" id="queue-btn-clear">
+                <span>🧹</span> Clear Queue
+              </button>
+            </div>
+          </div>
+
+          <!-- Operation Output / Diagnostic Log -->
+          <div class="ht-diagnostic-terminal" id="queue-diagnostic-terminal">
+            <div class="terminal-bar">
+              <span class="terminal-dot dot-red"></span>
+              <span class="terminal-dot dot-yellow"></span>
+              <span class="terminal-dot dot-green"></span>
+              <span class="terminal-title">FIFO Queue Operation Log &amp; Front/Rear Pointer Tracing</span>
+              <button type="button" class="terminal-clear-btn" id="queue-terminal-clear">Clear Log</button>
+            </div>
+            <div class="terminal-body" id="queue-terminal-body">
+              <div class="terminal-line text-info">ℹ️ Queue initialized with 3 sample notifications in FIFO arrival order.</div>
+              <div class="terminal-line text-muted">Click "Dequeue Notification" to remove the FRONT (oldest) item in O(1) without shifting, or "Enqueue Notification" to add at REAR.</div>
+            </div>
+          </div>
+
+          <!-- Visual FIFO Queue Lane -->
+          <div class="heap-view-card" style="margin-bottom: 20px;">
+            <div class="ht-viz-header">
+              <h3 class="ht-viz-title">FIFO Queue Representation (Front &rarr; Rear)</h3>
+              <div class="trie-legend">
+                <span class="legend-item"><span class="legend-dot dot-end"></span> FRONT (Oldest / Next Out)</span>
+                <span class="legend-item"><span class="legend-dot dot-ctree-parent"></span> Queued Item</span>
+                <span class="legend-item"><span class="legend-dot dot-root"></span> REAR (Newest / Next Slot)</span>
+              </div>
+            </div>
+            <div class="queue-lane-scroll" id="queue-lane-view">
+              <!-- Rendered dynamically by JavaScript -->
+            </div>
+          </div>
+
+          <!-- Common 6-Point Explanation Panel -->
+          <div class="trie-explanation-panel ds-common-explanation-grid">
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">1. What it is</h3>
+              <p class="trie-exp-text">
+                A Queue is a linear Data Structure following FIFO (First In, First Out) — the first item added is the first removed.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">2. Why we use it</h3>
+              <p class="trie-exp-text">
+                Ensures notifications are processed fairly in exact arrival order without O(N) shifting from <code>Array.shift()</code>.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">3. How it works</h3>
+              <p class="trie-exp-text">
+                Maintains <code>front</code> and <code>rear</code> index pointers. New items enter at <code>rear</code>; oldest items leave from <code>front</code>.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">4. Application in RedditDS</h3>
+              <p class="trie-exp-text">
+                Powers the navbar notification bell panel, queuing real-time upvote, comment, and reply alerts in arrival order.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">5. Important operations</h3>
+              <ul class="trie-exp-list">
+                <li><code>enqueue(el)</code> — Add at Rear</li>
+                <li><code>dequeue()</code> — Remove from Front</li>
+                <li><code>peek()</code> / <code>isEmpty()</code></li>
+              </ul>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">6. Time complexity</h3>
+              <ul class="trie-exp-list">
+                <li>Enqueue: <code>O(1)</code></li>
+                <li>Dequeue: <code>O(1)</code></li>
+                <li>Peek / isEmpty: <code>O(1)</code></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Phase 3.6: Interactive LIFO Stack (Undo History) Visualizer -->
+        <section class="ds-lab-interactive-card" id="stack-interactive-lab">
+          <div class="interactive-card-header">
+            <div class="interactive-header-left">
+              <span class="interactive-card-badge" style="background: rgba(251, 146, 60, 0.15); border-color: rgba(251, 146, 60, 0.35); color: #fb923c;">
+                LIVE IMPLEMENTATION • PHASE 3.6
+              </span>
+              <h2 class="interactive-card-title">📚 Stack (LIFO Undo System) Visualizer</h2>
+              <p class="interactive-card-subtitle">
+                Interactive demonstration of our manual <code>Stack</code> class powering RedditDS's Undo button.
+                Elements are pushed onto and popped from the <strong>TOP</strong> only, ensuring the most recent action is undone first in <code>O(1)</code> time.
+              </p>
+            </div>
+            <div class="interactive-header-stats" id="stack-metrics-summary">
+              <!-- Rendered via JS: Size, Top Index, Top Element, Stack State -->
+            </div>
+          </div>
+
+          <!-- Controls Section -->
+          <div class="ht-controls-panel">
+            <div class="ht-inputs-row">
+              <div class="ht-field-group ht-field-grow">
+                <label for="stack-input-val" class="ht-label">Action / Element Name</label>
+                <input type="text" id="stack-input-val" class="ht-input" placeholder="e.g. Delete a post." autocomplete="off">
+              </div>
+            </div>
+
+            <div class="ht-buttons-row">
+              <button type="button" class="btn-ht btn-ht-primary" id="stack-btn-push">
+                <span>⬇️</span> Push Element
+              </button>
+              <button type="button" class="btn-ht btn-ht-accent" id="stack-btn-pop">
+                <span>⬆️</span> Pop Element
+              </button>
+              <button type="button" class="btn-ht btn-ht-secondary" id="stack-btn-peek">
+                <span>👁️</span> Peek Top
+              </button>
+              <button type="button" class="btn-ht btn-ht-info" id="stack-btn-isempty">
+                <span>❓</span> Check Empty
+              </button>
+              <button type="button" class="btn-ht btn-ht-ghost" id="stack-btn-reset">
+                <span>🔄</span> Reset Demo
+              </button>
+              <button type="button" class="btn-ht btn-ht-danger" id="stack-btn-clear">
+                <span>🧹</span> Clear Stack
+              </button>
+            </div>
+          </div>
+
+          <!-- Operation Output / Diagnostic Log -->
+          <div class="ht-diagnostic-terminal" id="stack-diagnostic-terminal">
+            <div class="terminal-bar">
+              <span class="terminal-dot dot-red"></span>
+              <span class="terminal-dot dot-yellow"></span>
+              <span class="terminal-dot dot-green"></span>
+              <span class="terminal-title">LIFO Stack Operation Log &amp; Top Pointer Tracing</span>
+              <button type="button" class="terminal-clear-btn" id="stack-terminal-clear">Clear Log</button>
+            </div>
+            <div class="terminal-body" id="stack-terminal-body">
+              <div class="terminal-line text-info">ℹ️ Stack initialized with 3 sample actions: Create a post -> Edit a post -> Add a comment (TOP).</div>
+              <div class="terminal-line text-muted">Click "Pop Element" to see how the latest action ("Add a comment.") is removed first!</div>
+            </div>
+          </div>
+
+          <!-- Visual Vertical Stack Container -->
+          <div class="heap-view-card" style="margin-bottom: 20px;">
+            <div class="ht-viz-header">
+              <h3 class="ht-viz-title">Vertical LIFO Stack Representation (Top &darr; Bottom)</h3>
+              <div class="trie-legend">
+                <span class="legend-item"><span class="legend-dot dot-path"></span> TOP (Latest / Next Pop)</span>
+                <span class="legend-item"><span class="legend-dot dot-ctree-parent"></span> Stacked Action</span>
+              </div>
+            </div>
+            <div class="stack-visual-stage" id="stack-vertical-view">
+              <!-- Rendered dynamically by JavaScript -->
+            </div>
+          </div>
+
+          <!-- Common 6-Point Explanation Panel -->
+          <div class="trie-explanation-panel ds-common-explanation-grid">
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">1. What it is</h3>
+              <p class="trie-exp-text">
+                A Stack is a linear Data Structure following LIFO (Last In, First Out) — the most recently added item is removed first.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">2. Why we use it</h3>
+              <p class="trie-exp-text">
+                Undo must always reverse the latest action before older ones; a Stack naturally tracks action history in reverse order.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">3. How it works</h3>
+              <p class="trie-exp-text">
+                All insertions (<code>push</code>) and removals (<code>pop</code>) occur strictly at the <code>TOP</code> end of the Stack.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">4. Application in RedditDS</h3>
+              <p class="trie-exp-text">
+                Powers the navbar <strong>Undo</strong> button, reversing created/edited/deleted posts and comments across all data structures.
+              </p>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">5. Important operations</h3>
+              <ul class="trie-exp-list">
+                <li><code>push(el)</code> — Add to Top</li>
+                <li><code>pop()</code> — Remove from Top</li>
+                <li><code>peek()</code> / <code>isEmpty()</code></li>
+              </ul>
+            </div>
+            <div class="trie-exp-block">
+              <h3 class="trie-exp-title">6. Time complexity</h3>
+              <ul class="trie-exp-list">
+                <li>Push: <code>O(1)</code></li>
+                <li>Pop: <code>O(1)</code></li>
+                <li>Peek / isEmpty: <code>O(1)</code></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Data Structures Comparison Table (Required Section 6) -->
+        <div class="ds-matrix-card" id="ds-comparison-section">
+          <div style="margin-bottom: 14px;">
+            <h3 style="font-size: 17px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">
+              📊 All Six Data Structures — Side-by-Side Comparison
+            </h3>
+            <p style="font-size: 12.5px; color: var(--text-secondary);">
+              Summary comparing structure type, core algorithmic principle, RedditDS feature mapping, key operations, and primary complexity.
+            </p>
+          </div>
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>Data Structure</th>
+                <th>Type (Linear / Non-linear)</th>
+                <th>Main Principle</th>
+                <th>Application in RedditDS</th>
+                <th>Important Operation</th>
+                <th>Time Complexity</th>
+              </tr>
+            </thead>
+            <tbody id="ds-matrix-body">
+              <!-- Rendered by app.js -->
+            </tbody>
+          </table>
+        </div>
+
+      </main>
+
+    </div>
+  </div>
+
+  <!-- Create Post Modal -->
+  <div class="modal-overlay" id="create-post-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title"><span style="color: var(--accent-orange);">+</span> Create a Post</h3>
+        <button class="modal-close-btn" id="modal-close-btn" aria-label="Close dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="create-post-form" novalidate>
+        <div class="modal-body">
+          <div class="modal-form-error" id="modal-form-error" role="alert" style="display: none;"></div>
+          <div class="form-group">
+            <label class="form-label" for="post-community-select">Choose Community *</label>
+            <select class="form-select" id="post-community-select" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="post-tag-input">Flair / Tag</label>
+            <select class="form-select" id="post-tag-input">
+              <option value="Discussion" selected>Discussion</option>
+              <option value="Question">Question</option>
+              <option value="Projects">Projects</option>
+              <option value="Tutorial">Tutorial</option>
+              <option value="News">News</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="post-title-input">Post Title *</label>
+            <input type="text" class="form-input" id="post-title-input" placeholder="An interesting, descriptive title..." maxlength="300" required>
+            <div class="char-counter" id="title-char-counter">0/300</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="post-body-input">Body Text (Optional)</label>
+            <textarea class="form-textarea" id="post-body-input" placeholder="Share details, questions, or context..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="post-image-input">Image URL (Optional)</label>
+            <input type="url" class="form-input" id="post-image-input" placeholder="https://example.com/image.png">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn-primary" id="modal-submit-btn">Publish Post</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Post Detail & Discussion Modal -->
+  <div class="modal-overlay" id="post-detail-modal" role="dialog" aria-modal="true" aria-labelledby="post-detail-article">
+    <div class="modal-card post-detail-modal-card">
+      <div class="modal-header">
+        <div class="post-detail-header-left">
+          <button class="btn-back-feed" id="post-detail-close-btn" aria-label="Close discussion">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            <span>Close</span>
+          </button>
+          <span class="detail-community-badge" id="detail-community-badge"></span>
+        </div>
+        <div class="detail-comment-pill" id="detail-comment-pill">
+          💬 <span id="detail-total-comments">0</span> comments
+        </div>
+      </div>
+
+      <div class="post-detail-scroll-body">
+        <article class="post-detail-article" id="post-detail-article"></article>
+
+        <section class="add-comment-section">
+          <div class="add-comment-user-info">
+            <span class="comment-author-avatar">🧑‍💻</span>
+            <span class="comment-as-text">Comment as <strong id="comment-author-username">u/student_dev</strong></span>
+          </div>
+          <form id="new-comment-form" novalidate>
+            <div class="modal-form-error" id="comment-form-error" style="display: none; margin-bottom: 10px;"></div>
+            <textarea class="comment-textarea" id="new-comment-textarea" placeholder="What are your thoughts on this discussion?" rows="3"></textarea>
+            <div class="comment-form-actions">
+              <button type="submit" class="btn-primary" id="btn-submit-comment">Comment</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="comments-thread-section">
+          <div class="comments-thread-header">
+            <h4 class="comments-thread-title">Discussion Thread</h4>
+            <span class="thread-count-badge" id="thread-count-badge">0 comments</span>
+          </div>
+          <div class="comments-tree-container" id="comments-tree-container"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Profile Modal -->
+  <div class="modal-overlay" id="user-profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="modal-card profile-modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="profile-modal-title">
+          <span>👤</span> User Profile
+        </h3>
+        <button class="modal-close-btn" id="profile-close-btn" aria-label="Close profile dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="profile-modal-body">
+        <!-- Profile Hero Banner -->
+        <div class="profile-hero">
+          <div class="profile-avatar-circle">🧑‍💻</div>
+          <div class="profile-hero-info">
+            <div class="profile-user-name-row">
+              <h2 class="profile-display-name">Alex Rivera</h2>
+              <span class="profile-username-tag">u/student_dev</span>
+            </div>
+            <p class="profile-bio">CS Undergrad • Batch 2026 • Building RedditDS with core Data Structures</p>
+            <div class="profile-meta-badges">
+              <span class="profile-badge">🔥 4,820 Karma</span>
+              <span class="profile-badge">🎓 Computer Science</span>
+              <span class="profile-badge">⭐ Top Contributor</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Metrics Grid -->
+        <div class="profile-stats-grid">
+          <div class="profile-stat-box" id="stat-box-posts">
+            <span class="profile-stat-num" id="profile-stat-posts-count">0</span>
+            <span class="profile-stat-label">Posts Created</span>
+          </div>
+          <div class="profile-stat-box" id="stat-box-comments">
+            <span class="profile-stat-num" id="profile-stat-comments-count">0</span>
+            <span class="profile-stat-label">Comments</span>
+          </div>
+          <div class="profile-stat-box" id="stat-box-communities">
+            <span class="profile-stat-num" id="profile-stat-communities-count">0</span>
+            <span class="profile-stat-label">Communities</span>
+          </div>
+          <div class="profile-stat-box" id="stat-box-saved">
+            <span class="profile-stat-num" id="profile-stat-saved-count">0</span>
+            <span class="profile-stat-label">Saved Bookmarks</span>
+          </div>
+        </div>
+
+        <!-- Profile Tabs -->
+        <div class="profile-tabs-row">
+          <button type="button" class="profile-tab-btn active" data-profile-tab="posts">
+            📝 My Posts (<span id="profile-tab-posts-count">0</span>)
+          </button>
+          <button type="button" class="profile-tab-btn" data-profile-tab="communities">
+            🌐 Joined Communities (<span id="profile-tab-comm-count">0</span>)
+          </button>
+          <button type="button" class="profile-tab-btn" data-profile-tab="saved">
+            🔖 Saved Posts (<span id="profile-tab-saved-count">0</span>)
+          </button>
+        </div>
+
+        <!-- Tab Content Viewport -->
+        <div class="profile-tab-content" id="profile-tab-content">
+          <!-- Populated by JavaScript -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="../js/structures/HashTable.js"></script>
+  <script src="../js/structures/MaxHeap.js"></script>
+  <script src="../js/structures/Trie.js"></script>
+  <script src="../js/structures/CommentTree.js"></script>
+  <script src="../js/structures/Queue.js"></script>
+  <script src="../js/structures/Stack.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>
